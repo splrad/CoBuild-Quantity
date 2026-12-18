@@ -1,17 +1,22 @@
-# Run from a short project path. The Feishu CLI has trouble with spaces.
+# Run the Feishu CLI from a short, isolated path, even if the source path contains spaces.
 $ErrorActionPreference = 'Stop'
-$stage = Join-Path ([IO.Path]::GetTempPath()) ('CoBuild-Quantity-' + [guid]::NewGuid().ToString('N'))
+$tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).ProviderPath.TrimEnd('\', '/')
+$leaf = 'CoBuild-Quantity-' + [guid]::NewGuid().ToString('N')
+$stage = Join-Path $tempRoot $leaf
 if ($stage -match '\s') { throw 'Use a staging directory without spaces by setting TEMP.' }
-New-Item -Path (Join-Path $stage 'src') -ItemType Directory -Force | Out-Null
-foreach ($name in 'package.json', 'tsconfig.json') {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage
-}
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.example.json') -Destination (Join-Path $stage 'config.json')
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'src/index.ts') -Destination (Join-Path $stage 'src')
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'src/quantity.ts') -Destination (Join-Path $stage 'src')
-$lock = Join-Path $PSScriptRoot 'package-lock.json'
-Push-Location -LiteralPath $stage
+$entered = $false
+New-Item -Path $stage -ItemType Directory | Out-Null
 try {
+    New-Item -Path (Join-Path $stage 'src') -ItemType Directory | Out-Null
+    foreach ($name in 'package.json', 'tsconfig.json') {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage
+    }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.example.json') -Destination (Join-Path $stage 'config.json')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'src/index.ts') -Destination (Join-Path $stage 'src')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'src/quantity.ts') -Destination (Join-Path $stage 'src')
+    $lock = Join-Path $PSScriptRoot 'package-lock.json'
+    Push-Location -LiteralPath $stage
+    $entered = $true
     if (Test-Path -LiteralPath $lock) {
         Copy-Item -LiteralPath $lock -Destination $stage
         npm.cmd ci --ignore-scripts --no-fund --no-audit --prefer-offline
@@ -36,5 +41,16 @@ try {
     Copy-Item -LiteralPath $packages[0].FullName -Destination $file
     Get-FileHash -LiteralPath $file
 } finally {
-    Pop-Location
+    if ($entered) { Pop-Location }
+    if (Test-Path -LiteralPath $stage) {
+        $item = Get-Item -LiteralPath $stage -Force
+        $resolved = (Resolve-Path -LiteralPath $stage).ProviderPath
+        if ($item.PSIsContainer -and $item.Parent.FullName -eq $tempRoot -and
+            $item.Name -eq $leaf -and $resolved -eq $stage -and
+            !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Remove-Item -LiteralPath $resolved -Recurse -Force
+        } else {
+            Write-Warning 'Staging directory changed. Cleanup skipped.'
+        }
+    }
 }
