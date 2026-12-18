@@ -4,19 +4,24 @@ import Decimal from 'decimal.js';
 const LIMIT = 4096;
 const MAX = 1e15;
 // 不改变同一 FaaS 进程内其他模块的 Decimal 设置。MOD 的符号跟随除数。
-const D = Decimal.clone({ precision: 48, rounding: Decimal.ROUND_HALF_UP, modulo: Decimal.ROUND_FLOOR });
+const PRECISION = 48;
+const GUARD_DIGITS = 16;
+const D = Decimal.clone({
+  precision: PRECISION + GUARD_DIGITS,
+  rounding: Decimal.ROUND_HALF_UP,
+  modulo: Decimal.ROUND_FLOOR
+});
 const PI = D.acos(-1);
 export class InputError extends Error {}
 function fail(message: string): never { throw new InputError(message); }
 
 function stable(x: Decimal): Decimal {
   // 循环小数或开方的末位误差会跨过取整边界，例如 1/3*3 和 SQRT(2)^2。
-  // 只在最后 4 位为尾差且能还原为短十进制数时收敛，保留真正的微小量。
-  if (x.sd() > D.precision - 4) {
-    const candidate = x.toSD(D.precision - 4);
-    if (candidate.sd() <= 30) return candidate;
-  }
-  return x;
+  // 48 位有效数字内不做收敛。额外计算 16 位，只有最后 4 个保护位
+  // 出现偏差且前 12 个保护位与 48 位结果一致时，才使用该结果。
+  if (x.sd() <= PRECISION) return x;
+  const candidate = x.toSD(PRECISION);
+  return x.toSD(D.precision - 4).eq(candidate) ? candidate : x;
 }
 
 function checked(x: Decimal): Decimal {
@@ -55,7 +60,7 @@ function radians(degrees: Decimal): Decimal {
 
 function trig(name: string, x: Decimal): Decimal {
   // 仅对整倍数的特殊角消除 π 换算尾差，不把普通小量或接近零的角度截为零。
-  const steps = x.mul(12).div(PI).toSD(D.precision - 4);
+  const steps = stable(x.mul(12).div(PI));
   if (steps.isInt()) {
     const k = steps.mod(24).toNumber(); // 每步 15°，负角归入同一周期
     if (k % 6 === 0) {
@@ -102,7 +107,7 @@ function fn(name: string, args: Decimal[]): Decimal {
         // 先消除循环小数造成的整倍数尾差，避免取整时跨过整个步长。
         // 商过大时小数位可能已丢失，交由原生取余和取整算法处理。
         const quotient = stable(x.div(y));
-        if (quotient.e < 30 && quotient.isInt()) return name === 'MOD' ? new D(0) : x;
+        if (quotient.e < PRECISION && quotient.isInt()) return name === 'MOD' ? new D(0) : x;
         return name === 'MOD' ? x.mod(y)
           : x.toNearest(y, name === 'CEILING' ? D.ROUND_CEIL : D.ROUND_FLOOR);
       }
