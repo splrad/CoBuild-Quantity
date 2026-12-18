@@ -5,7 +5,8 @@ const pkg = require('../formula/effective-quantity.json');
 // Keep plain field names here: unexpanded template variables can silently give blanks.
 assert.equal(pkg.fields.length, 1);
 const spec = pkg.fields[0];
-assert.equal(spec.name, '有效工程量');
+assert.equal(spec.name, '工程量');
+assert.equal(spec.customFieldId, 'CoBuild_Effective_Quantity');
 assert.equal(spec.fieldType, 20);
 assert.equal(spec.presetFieldConfig.fieldProperty.dataType.type, 2);
 assert.equal(spec.showNativeFieldEditor, false);

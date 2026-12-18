@@ -16,7 +16,7 @@ function read(file) {
   return text.split(/\r?\n/).filter(line => line.trim()).map(line => {
     let row;
     try { row = JSON.parse(line); } catch { throw Error('Invalid NDJSON'); }
-    assert.ok(row && ['计算式', '工程量计算', '有效工程量'].every(k => Object.hasOwn(row, k)),
+    assert.ok(row && ['计算式', '工程量计算', '工程量'].every(k => Object.hasOwn(row, k)),
       'Export all three fields');
     return row;
   });
@@ -31,16 +31,16 @@ function verify(before, cleared) {
   for (const [index, [input, receipt, expected]] of cases.entries()) {
     const rows = before.filter(row => row.计算式 === input);
     assert.ok(rows.length && rows.every(row =>
-      row.工程量计算 === receipt && matches(row.有效工程量, expected)), 'Check sample ' + (index + 1));
+      row.工程量计算 === receipt && matches(row.工程量, expected)), 'Check sample ' + (index + 1));
   }
   const candidates = before.filter(row => blank(row.计算式) && blank(row.工程量计算));
-  assert.ok(candidates.length === 1 && blank(candidates[0].有效工程量), 'Need one initially empty row');
+  assert.ok(candidates.length === 1 && blank(candidates[0].工程量), 'Need one initially empty row');
   const id = candidates[0].record_id;
   assert.ok(typeof id === 'string' && id.length, 'Export record IDs');
   const after = cleared.filter(row => row.record_id === id);
   assert.ok(after.length === 1 && blank(after[0].计算式), 'Clear the same sample row');
   assert.ok(after[0].工程量计算 === 'Q60|20*3', 'Stale receipt was not reproduced');
-  assert.ok(blank(after[0].有效工程量), 'Stale quantity remained after clear');
+  assert.ok(blank(after[0].工程量), 'Stale quantity remained after clear');
 }
 if (require.main === module) {
   assert.ok(process.argv.length === 4, 'Usage: node test/verify-feishu.cjs initial.ndjson cleared.ndjson');
