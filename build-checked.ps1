@@ -25,6 +25,8 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'test') -Destination $stage -Recurse
+    New-Item -ItemType Directory -Path (Join-Path $stage 'formula') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'formula/effective-quantity.json') -Destination (Join-Path $stage 'formula')
     npm.cmd test
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
     'n' | npm.cmd run pack

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="title">
+  <title id="title">有效工程量</title>
+  <defs>
+    <linearGradient id="teal" x2="0.82" y2="1">
+      <stop stop-color="#00AB93"/>
+      <stop offset="1" stop-color="#065A67"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#teal)" d="M0 0H240V240H0Z"/>
+  <path fill="#FFF" d="M32 95 54 73 95 114 180 29 202 51 95 158Z"/>
+  <path fill="#FFCD45" d="M38 168H202V202H38Z"/>
+  <path fill="#065A67" d="M66 168H74V182H66ZM91 168H99V188H91ZM116 168H124V182H116ZM141 168H149V188H141ZM166 168H174V182H166Z"/>
+</svg>
