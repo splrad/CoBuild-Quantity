@@ -1,6 +1,6 @@
 # Run from a short project path. The Feishu CLI has trouble with spaces.
 $ErrorActionPreference = 'Stop'
-$stage = Join-Path ([IO.Path]::GetTempPath()) ('Zhusuan-' + [guid]::NewGuid().ToString('N'))
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('CoBuild-Quantity-' + [guid]::NewGuid().ToString('N'))
 if ($stage -match '\s') { throw 'Use a staging directory without spaces by setting TEMP.' }
 New-Item -Path (Join-Path $stage 'src') -ItemType Directory -Force | Out-Null
 foreach ($name in 'package.json', 'tsconfig.json') {
@@ -32,7 +32,7 @@ try {
     if ($meta.fields.Count -ne 1 -or $meta.fields[0].fieldType -ne 1) { throw 'Expected one text receipt' }
     $outputDir = Join-Path $PSScriptRoot 'dist'
     New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
-    $file = Join-Path $outputDir ('Zhusuan-v' + (Get-Content -LiteralPath package.json -Raw -Encoding utf8 | ConvertFrom-Json).version + '.zip')
+    $file = Join-Path $outputDir ('CoBuild-Quantity-v' + (Get-Content -LiteralPath package.json -Raw -Encoding utf8 | ConvertFrom-Json).version + '.zip')
     Copy-Item -LiteralPath $packages[0].FullName -Destination $file
     Get-FileHash -LiteralPath $file
 } finally {
