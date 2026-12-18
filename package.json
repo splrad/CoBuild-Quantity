@@ -7,7 +7,7 @@
     "build": "lark-base-open-cli build:field",
     "pack": "lark-base-open-cli pack:field",
     "dev": "lark-base-open-cli dev:field",
-    "test": "tsc --noEmit && node -r ts-node/register/transpile-only test/quantity.cjs && node -r ts-node/register/transpile-only test/checked.cjs"
+    "test": "tsc --noEmit && node -r ts-node/register/transpile-only test/quantity.cjs && node -r ts-node/register/transpile-only test/checked.cjs && node test/formula.cjs"
   },
   "license": "Apache-2.0",
   "devDependencies": {
