@@ -1,8 +1,11 @@
 const assert = require('node:assert/strict');
 const { FieldType } = require('@lark-base-open/faas-sdk');
-const { receipt, default: kit } = require('../checked/index.ts');
+const { receipt, default: kit } = require('../src/index.ts');
 const field = kit.field;
 assert.equal(field.resultType.type, FieldType.Text);
+assert.equal(field.formItems.length, 1);
+assert.equal(field.formItems[0].key, 'expression');
+assert.equal(field.formItems[0].validator.required, true);
 assert.equal(field.resultType.extra?.properties, undefined);
 
 function effective(source, result) {
