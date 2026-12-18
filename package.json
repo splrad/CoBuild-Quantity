@@ -13,7 +13,7 @@
   "devDependencies": {
     "@lark-base-open/cli": "^1.0.1-alpha.11",
     "ts-node": "10",
-    "typescript": "5"
+    "typescript": "7"
   },
   "dependencies": {
     "@lark-base-open/faas-sdk": "^1.0.1-alpha.8"
