@@ -1,5 +1,4 @@
 // 每条记录独立计算。只识别下列数学文法，绝不执行用户输入的代码。
-export const VERSION = '1.0.0';
 const LIMIT = 4096;
 const MAX = 1e15;
 export class InputError extends Error {}
@@ -122,14 +121,13 @@ export function unpack(source: unknown): string {
     return p.text;
   }).join('');
 }
-export function calculate(value:unknown) {
-  let expression='';
+
+export function calculate(value: unknown): number | null {
   try {
-    expression=unpack(value);
-    const quantity=measure(expression);
-    return { id:'ok', display:String(quantity), quantity, expression, state:'计算成功', version:VERSION };
-  } catch (e) {
-    const message=e instanceof InputError?e.message:'计算出错';
-    return {id:'review', display:'待核 · '+message, quantity:null, expression:expression.length<=LIMIT?expression:'', state:message, version:VERSION};
+    const result = measure(unpack(value));
+    return result === 0 ? 0 : result;
+  } catch (error) {
+    if (error instanceof InputError) return null;
+    throw error;
   }
 }

@@ -13,14 +13,35 @@ const good = [
 const bad=['','[备注]','1[注]2','1 2','1/0','0^0','5**2','2[备注','错]','3+(4','1)','5+','tan(90°)','x+1',
   'SQRT(-1)','-2^2','a.b','ROUND(1,2,3)','1e400','1+2=3','PI(2)','1,000','(2)(3)','1.2.3',
   'process.exit()','Math.PI','1;2','2[1]3','1//1','4000^1001','('.repeat(70)+'3'+')'.repeat(70),'0'.repeat(4200)];
-(async()=>{
-  for(const [s,v] of good){
-    assert.ok(Math.abs(measure(s)-v)<1e-10,s);
-    const out=await kit.field.execute({expression:[{type:'text',text:s}]},{});
-    assert.equal(out.code,0);assert.equal(out.data.expression,s);assert.equal(out.data.quantity,measure(s));assert.equal(out.data.id,'ok');
+const { FieldType, FieldCode } = require('@lark-base-open/faas-sdk');
+
+(async () => {
+  const field = kit.field;
+  assert.equal(field.resultType.type, FieldType.Number);
+  assert.equal(field.resultType.extra?.properties, undefined);
+  assert.equal(field.formItems[0].validator.required, false);
+
+  async function check(expression, expected) {
+    const actual = await field.execute({ expression }, {});
+    assert.deepEqual(actual, { code: FieldCode.Success, data: expected });
+    assert.equal(calculate(expression), expected);
   }
-  for(const s of bad){const out=calculate(s);assert.equal(out.quantity,null,s);assert.equal(out.id,'review',s);}
-  assert.equal(calculate([{type:'text',text:'2*'},{type:'text',text:'9'}]).quantity,18);
-  assert.equal(calculate([{type:'url',text:'2'}]).quantity,null);
-  console.log(good.length+' valid, '+bad.length+' invalid, 2 rich text checks passed');
-})().catch(e=>{console.error(e);process.exitCode=1});
+  for (const [s, v] of good) {
+    const value = measure(s);
+    assert.ok(Math.abs(value - v) < 1e-10, s);
+    await check([{ type: 'text', text: s }], value);
+  }
+  for (const s of bad) await check(s, null);
+  for (const input of [null, undefined, [], '  ', [{ type: 'text', text: '' }],
+                       [{ type: 'url', text: '2' }], {}, false, 1]) {
+    await check(input, null);
+  }
+  await check([{ type: 'text', text: '2*' }, { type: 'text', text: '9' }], 18);
+  for (const [input, expected] of [
+    ['3*6', 18], ['', null], ['1-1', 0], ['3+(', null],
+    ['-3*4', -12], ['10/0', null], ['-0', 0], ['1.234567', 1.234567]
+  ]) {
+    await check(input, expected);
+  }
+  console.log('V2 passed: 27 valid, 32 invalid, 10 input variants, 8 transitions, numeric schema');
+})().catch(error => { console.error(error); process.exitCode = 1; });
