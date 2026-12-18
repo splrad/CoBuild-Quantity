@@ -1,6 +1,6 @@
 {
   "name": "cobuild-quantity",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "工程量计算 · 飞书多维表格字段捷径",
   "scripts": {
     "start": "lark-base-open-cli start:field",
@@ -16,7 +16,8 @@
     "typescript": "5"
   },
   "dependencies": {
-    "@lark-base-open/faas-sdk": "^1.0.1-alpha.8"
+    "@lark-base-open/faas-sdk": "^1.0.1-alpha.8",
+    "decimal.js": "^10.6.0"
   },
   "private": true
 }

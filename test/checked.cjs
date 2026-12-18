@@ -16,11 +16,14 @@ function effective(source, result) {
 }
 
 (async () => {
-  for (const [source, expected] of [
+  const examples = [
     ['5*4.5[主体|1]',22.5],['-3×2',-6],['3-3',0],['0.1+0.2',0.3],
     ['0.000000125',1.25e-7],['-0.000000001',-1e-9],['(1+2)³',27],
-    ['10/0',null],['5*(',null],['',null],['1[备注]2',null],['[注释]',null]
-  ]) {
+    ['10/0',null],['5*(',null],['',null],['1[备注]2',null],['[注释]',null],
+    ['=5X4x0.8[主体|1]×(1+3％)',16.48],['ROUND(1.15*0.1,2)',0.12],
+    ['SUM(1,2,3)',6],['0.05/COS(90°)',null],['1/3*3-1',0],['3%%',null]
+  ];
+  for (const [source, expected] of examples) {
     const { code, data } = await field.execute({expression:[{type:'text',text:source}]}, {});
     assert.equal(code, 0);
     assert.equal(effective(source, data), expected);
@@ -31,5 +34,7 @@ function effective(source, result) {
     assert.equal(effective(source, old), null);
   }
   assert.equal(effective('3*6[底板]', old),18);
-  console.log('Checked adapter passed: 12 expressions, 8 stale cases, 1 restore');
+  assert.equal(effective('3x6[底板]', old),null);
+  assert.equal(effective('3x6[底板]', receipt('3x6[底板]')),18);
+  console.log('Checked adapter passed: '+examples.length+' expressions, 9 stale cases, restore and recalculate');
 })().catch(error => {console.error(error);process.exitCode = 1;});
