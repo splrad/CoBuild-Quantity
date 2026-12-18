@@ -1,0 +1,32 @@
+{
+  "fields": [
+    {
+      "customFieldId": "CoBuild_Effective_Quantity",
+      "fieldType": 20,
+      "iconSvgUrl": "",
+      "name": "有效工程量",
+      "externalData": {
+        "formulaTemplate": "IFERROR(IF(AND(NOT(ISBLANK([计算式])),LEFT([工程量计算],1)=\"Q\",MID([工程量计算],FIND(\"|\",[工程量计算])+1,LEN([工程量计算]))=[计算式]),VALUE(MID([工程量计算],2,FIND(\"|\",[工程量计算])-2)),\"\"),\"\")"
+      },
+      "uiSchema": {
+        "fieldsConfigEditor": {
+          "component": "openFieldMetaEditor",
+          "props": {
+            "schema": {
+              "items": []
+            }
+          }
+        }
+      },
+      "disableNativeCellOperate": true,
+      "showNativeFieldEditor": false,
+      "presetFieldConfig": {
+        "fieldProperty": {
+          "dataType": {
+            "type": 2
+          }
+        }
+      }
+    }
+  ]
+}
