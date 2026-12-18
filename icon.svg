@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <title>筑联算量</title>
+  <rect width="240" height="240" fill="#093C47"/>
+  <g stroke="#E8FFF6" stroke-width="7" stroke-linejoin="round">
+    <path d="M38 89L120 47 202 89 120 131Z" fill="#69DEB8"/>
+    <path d="M38 89V166L120 210V131Z" fill="#138977"/>
+    <path d="M202 89V166L120 210V131Z" fill="#0C5963"/>
+    <path d="M78 69L161 110V187M38 127L120 171 202 127" fill="none"/>
+  </g>
+  <path d="M35 58L115 17M29 47L41 69M109 6L121 28" fill="none" stroke="#FFDA85" stroke-width="7"/>
+</svg>

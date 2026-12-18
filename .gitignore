@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+package-lock.json
+pnpm-lock.yaml
+dist/
+config.json
+*.zip
+*.ndjson
+*.manifest.json
+.env*
+*.log
+*.xls*

@@ -1,0 +1,22 @@
+{
+  "name": "zhulian-quantity",
+  "version": "1.0.0",
+  "description": "工程量计算字段捷径",
+  "scripts": {
+    "start": "lark-base-open-cli start:field",
+    "build": "lark-base-open-cli build:field",
+    "pack": "lark-base-open-cli pack:field",
+    "dev": "lark-base-open-cli dev:field",
+    "test": "tsc --noEmit && node -r ts-node/register/transpile-only test/quantity.cjs"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@lark-base-open/cli": "^1.0.1-alpha.11",
+    "ts-node": "10",
+    "typescript": "5"
+  },
+  "dependencies": {
+    "@lark-base-open/faas-sdk": "^1.0.1-alpha.8"
+  },
+  "private": true
+}
