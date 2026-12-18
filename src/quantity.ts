@@ -94,12 +94,18 @@ function fn(name: string, args: Decimal[]): Decimal {
       case 'ROUNDUP': return rounded(x, y, D.ROUND_UP);
       case 'ROUNDDOWN':
       case 'TRUNC': return rounded(x, y, D.ROUND_DOWN);
-      case 'MOD': return x.mod(y);
       case 'LOG': return x.log(y);
+      case 'MOD':
       case 'CEILING':
-      case 'FLOOR':
-        if (y.lte(0)) fail('步长须为正数');
-        return x.toNearest(y, name === 'CEILING' ? D.ROUND_CEIL : D.ROUND_FLOOR);
+      case 'FLOOR': {
+        if (y.isZero() || (name !== 'MOD' && y.isNeg())) fail('步长或除数无效');
+        // 先消除循环小数造成的整倍数尾差，避免取整时跨过整个步长。
+        // 商过大时小数位可能已丢失，交由原生取余和取整算法处理。
+        const quotient = stable(x.div(y));
+        if (quotient.e < 30 && quotient.isInt()) return name === 'MOD' ? new D(0) : x;
+        return name === 'MOD' ? x.mod(y)
+          : x.toNearest(y, name === 'CEILING' ? D.ROUND_CEIL : D.ROUND_FLOOR);
+      }
     }
   }
   if (args.length !== 1) fail('函数名或参数数量有误');

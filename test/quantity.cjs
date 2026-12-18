@@ -58,6 +58,10 @@ const exact = [
   ['ROUNDDOWN(-125,-1)',-120], ['INT(-1.2)',-2], ['TRUNC(-1.2)',-1],
   ['TRUNC(123.45,-1)',120], ['MOD(-7,3)',2], ['MOD(7,-3)',-2],
   ['CEILING(2.31,0.1)',2.4], ['FLOOR(2.39,0.1)',2.3], ['FLOOR(-1.1)',-2],
+  ['CEILING(1,1/3)',1], ['FLOOR(2,2/3)',2], ['CEILING(-2,2/3)',-2], ['FLOOR(-1,1/3)',-1],
+  ['CEILING(1.00000000000001,1/3)',1.33333333333333],
+  ['FLOOR(1.99999999999999,2/3)',1.33333333333333],
+  ['MOD(2,2/3)',0], ['MOD(-1,1/3)',0], ['MOD(2,-2/3)',0], ['MOD(1,0.1^50*3)',1e-50],
   ['DEGREES(ASIN(0.5))',30], ['DEGREES(ACOS(-1))',180], ['DEGREES(ATAN(1))',45],
   ['LOG(8,2)',3], ['LOG(1000)',3], ['LOG10(100)',2], ['LN(EXP(2))',2]
 ];
@@ -66,6 +70,21 @@ for (const [s, v] of exact) {
   check(s, v);
 }
 assert.ok(measure('COS(89.9999999999999°)') > 0);
+assert.ok(measure('COS(90.0000000000001°)') < 0);
+for (let angle = -1080; angle <= 1080; angle += 15) {
+  for (const op of ['SIN','COS','TAN']) {
+    const expression = op+'('+angle+'°)';
+    const result = calculate(expression);
+    if (op === 'TAN' && Math.abs(angle % 180) === 90) {
+      assert.equal(result, null, expression);
+    } else if ((op === 'COS' ? angle - 90 : angle) % 180 === 0) {
+      assert.equal(result, 0, expression);
+    } else {
+      const expected = Math[op.toLowerCase()](angle * Math.PI / 180);
+      assert.ok(result !== null && Math.abs(result - expected) < 1e-12, expression);
+    }
+  }
+}
 
 // Check each grid point against an independent integer calculation. Do not use
 // floating point multiplication or the calculator's own rounding as the oracle.
