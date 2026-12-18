@@ -1,11 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <title>筑联算量</title>
-  <rect width="240" height="240" fill="#093C47"/>
-  <g stroke="#E8FFF6" stroke-width="7" stroke-linejoin="round">
-    <path d="M38 89L120 47 202 89 120 131Z" fill="#69DEB8"/>
-    <path d="M38 89V166L120 210V131Z" fill="#138977"/>
-    <path d="M202 89V166L120 210V131Z" fill="#0C5963"/>
-    <path d="M78 69L161 110V187M38 127L120 171 202 127" fill="none"/>
-  </g>
-  <path d="M35 58L115 17M29 47L41 69M109 6L121 28" fill="none" stroke="#FFDA85" stroke-width="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="title">
+  <title id="title">工程量计算</title>
+  <defs>
+    <linearGradient id="blueprint" x2="0.8" y2="1">
+      <stop stop-color="#185AF2"/>
+      <stop offset="1" stop-color="#102D91"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0.1" y1="1" x2="0.9" y2="0">
+      <stop stop-color="#69E2FF"/>
+      <stop offset="0.48" stop-color="#CCF5FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blueprint)" d="M0 0H240V240H0Z"/>
+  <path fill="url(#fold)" d="M155 47H202V77L85 193H38V163Z"/>
+  <path fill="#FFFFFF" d="M38 45H202V77H38Z"/>
+  <path fill="#8DD8FF" d="M125 77H202L181 98Z"/>
+  <path fill="#FFCD45" d="M38 163H202V197H38Z"/>
+  <path fill="#102D91" d="M66 162H74V177H66ZM91 162H99V183H91ZM116 162H124V177H116ZM141 162H149V183H141ZM166 162H174V177H166Z"/>
 </svg>
