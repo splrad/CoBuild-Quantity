@@ -1,6 +1,18 @@
 <img src="icon.svg" width="80" height="80" alt="工程量计算标志">
 
-# 「工程量计算」与「工程量」字段捷径
+# 筑联算量与结算列维护
+
+[GitHub Releases](https://github.com/splrad/CoBuild-Quantity/releases) 提供三个独立的飞书插件。只做算量时，按下表前两行依次添加字段。分包结算使用第三个插件，需要另外配置工作流。
+
+| 插件 | 飞书类型 | 上传文件 | 图标 |
+| --- | --- | --- | --- |
+| [工程量计算](#安装和配置) | 字段捷径（FaaS） | `CoBuild-Quantity-v2.1.0.zip` | `icon.svg` |
+| [工程量](formula/README.md) | 字段捷径（公式） | `effective-quantity.json` | `formula-icon.svg` |
+| [筑联结算列维护](settlement-columns/README.md) | 工作流节点捷径 | `CoBuild-Settlement-Columns-v0.1.0.zip` | `settlement-icon.svg` |
+
+v2.2.0 是三个插件的联合发布版本。已使用 v2.1.0 两个字段捷径的表无需重装或重算。结算列节点依赖指定表结构，接入前请先在副本中只读核对。
+
+## 「工程量计算」与「工程量」字段捷径
 
 在飞书多维表格中逐行填写不同算式，保留方括号备注，按分项汇总工程量。「工程量计算」通过飞书 FaaS 计算并回填结果，[「工程量」](formula/README.md)通过飞书公式核对原式、提取数字。两个捷径分别添加，无需自建服务器或手写公式。
 

@@ -26,3 +26,10 @@ jobs:
           cp config.example.json config.json
           printf 'n\n' | npm run pack
           node test/package.cjs
+      - name: Test the settlement workflow and packaged action
+        working-directory: settlement-columns
+        run: |
+          npm install --ignore-scripts --no-fund --no-audit
+          printf 'n\n' | npm run pack:node
+          node test/package.cjs
+          node test/check.cjs --bundle
