@@ -66,7 +66,9 @@ async function execute(params,context){
    return {code:0,data:{...data,detail:'名单 '+data.units+' 家，涉及 '+data.writes+' 列、'+data.views+' 个视图'},msg:'success'};
  }catch(e){
    // 错误作为业务状态交下一节点，禁止泄露授权信息及业务数据。
-   const msg=e instanceof ApiError||/^(名单|同一|存在|累计|重复|归属|请核对|对照|未找到|建列|公式|原字段|有其他|视图)/.test(e.message)?e.message:'请复核字段和视图';
+   const msg = e instanceof ApiError || /^(名单|同一|存在|累计|重复|归属|请核对|对照|未找到|建列|公式|原字段|有其他|视图)/.test(e.message)
+     ? e.message
+     : '请复核字段和视图';
    return {code:0,data:{status:'检查失败',detail:msg,units:0,writes:0,views:0},msg:'success'};
  }
 }
